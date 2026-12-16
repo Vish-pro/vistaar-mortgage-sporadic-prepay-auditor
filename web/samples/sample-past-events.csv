@@ -1,0 +1,5 @@
+date,type,amount,rate,mode,to,every
+2021-04-15,prepayment,200000,,reduce tenure,,
+2022-06-01,rate change,,7.9,keep EMI change tenure,,
+2025-01-05,recurring,5000,,reduce tenure,2030-12-05,monthly
+2024-03-31,bank balance,3612450.75,,,,

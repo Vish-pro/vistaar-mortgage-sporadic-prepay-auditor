@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="description" content="Home loan prepayment planner for loans already running: past and future prepayments on real dates, floating rate changes, biweekly payments, a check against your bank balance, and a balance transfer comparison. Runs in your browser. Nothing is uploaded.">
+<title>Home Loan Prepayment Planner · Vistaar</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/kit.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">V</span><span>Vistaar</span><span class="sep">/</span><span class="app">Home Loan Prepayment Planner</span></div>
+  <nav><a class="btn ghost" href="#how">How it works</a></nav>
+</header>
+<div class="marquee" aria-hidden="true"><span>RUNS IN YOUR BROWSER ✦ NOTHING UPLOADED ✦ LOANS ALREADY RUNNING FOR YEARS ✦ PREPAYMENTS ON REAL DATES ✦ FLOATING RATE CHANGES ✦ REDUCE TENURE OR REDUCE EMI ✦ MATCH YOUR BANK BALANCE ✦ BALANCE TRANSFER BREAK-EVEN ✦ FY-WISE INTEREST AND PRINCIPAL ✦ EXACT TO THE PAISA ✦</span></div>
+<main>
+  <section class="hero">
+    <p class="eyebrow"><b>01</b> / Micro app / Loans / Web</p>
+    <h1>Your home loan, <em>with every prepayment and rate change on its real date.</em></h1>
+    <p class="lede">For a loan that has been running for years. Enter it as the bank set it up, add the prepayments you made and plan to make, the rate changes, and the balance on your latest statement. See the month-by-month schedule, the interest you save, and whether a balance transfer pays off.</p>
+    <p class="privacy"><b>Private by design.</b> Everything is worked out on this device. Your loans are kept only in this browser; download an Excel copy to keep them anywhere else.</p>
+  </section>
+
+  <section class="block" id="loans-block">
+    <div class="block-head"><span class="num">02</span><h2>Your loans</h2><span class="aside" id="store-hint">Saved in this browser</span></div>
+    <div class="grid two">
+      <div class="panel">
+        <label class="field"><span>Loan</span><select id="loan-select" aria-label="Saved loans"></select></label>
+        <div class="actions tight">
+          <button type="button" class="primary arrow" id="btn-sample">Try the sample</button>
+          <button type="button" id="btn-new">New loan</button>
+          <button type="button" class="ghost" id="btn-delete">Delete this loan</button>
+        </div>
+      </div>
+      <div class="panel">
+        <label class="drop small-drop" id="drop-open"><input type="file" id="f-open" accept=".xlsx" aria-label="Open a loan Excel file"><span class="t">Open a loan's Excel file</span><span class="hint">A file you downloaded from this planner, edited or not.</span><span class="files"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="loan-block">
+    <div class="block-head"><span class="num">03</span><h2>The loan</h2><span class="aside">As on the sanction letter</span></div>
+    <div class="grid four">
+      <label class="field wide"><span>Name</span><input type="text" id="l-name" maxlength="80" placeholder="My home loan"></label>
+      <label class="field"><span>Currency</span><select id="l-currency"></select></label>
+      <label class="field"><span>Start (disbursal) date</span><input type="date" id="l-start"></label>
+      <label class="field"><span>Loan amount</span><input type="text" inputmode="decimal" id="l-amount" placeholder="45,00,000"></label>
+      <label class="field"><span>Interest rate at start (% a year)</span><input type="text" inputmode="decimal" id="l-rate" placeholder="8.5"></label>
+      <div class="field"><span>Tenure</span><div class="pair"><input type="text" inputmode="numeric" id="l-years" aria-label="Tenure years" placeholder="20"><em>yr</em><input type="text" inputmode="numeric" id="l-months" aria-label="Tenure months" placeholder="0"><em>mo</em></div></div>
+      <label class="field"><span>First EMI date (optional)</span><input type="date" id="l-first"></label>
+      <label class="field"><span>EMI rounding</span><select id="l-rounding"><option value="up">Round up to ₹1 (most banks)</option><option value="nearest">Round to nearest ₹1</option><option value="paise">Exact to the paisa</option></select></label>
+      <label class="field"><span>Bank's actual EMI (optional)</span><input type="text" inputmode="decimal" id="l-emi" placeholder="Worked out if empty"></label>
+      <label class="field"><span>Prepayment charges (%)</span><input type="text" inputmode="decimal" id="l-charge" placeholder="0"></label>
+    </div>
+    <p class="hint mt-16" id="emi-hint"></p>
+    <p class="note bad hidden" id="loan-error" role="alert"></p>
+  </section>
+
+  <section class="block" id="events-block">
+    <div class="block-head"><span class="num">04</span><h2>Prepayments and rate changes</h2><span class="aside">Past and future, on their real dates</span></div>
+    <div class="grid two">
+      <div class="panel">
+        <p class="label">Add an event</p>
+        <div class="grid two-tight">
+          <label class="field"><span>What</span><select id="e-type">
+            <option value="prepay">Prepayment (one-off)</option>
+            <option value="rate">Rate change</option>
+            <option value="recurring">Recurring prepayment</option>
+            <option value="annual">Lump sum every year (bonus)</option>
+            <option value="biweekly">Biweekly: half EMI every 14 days</option>
+            <option value="balance">Bank balance on a date</option>
+          </select></label>
+          <label class="field"><span id="e-date-label">Date</span><input type="date" id="e-date"></label>
+          <label class="field" data-for="amount"><span id="e-amount-label">Amount</span><input type="text" inputmode="decimal" id="e-amount" placeholder="2,00,000"></label>
+          <label class="field" data-for="rate"><span>New rate (% a year)</span><input type="text" inputmode="decimal" id="e-rate" placeholder="7.9"></label>
+          <label class="field" data-for="every"><span>Every</span><select id="e-every"><option value="monthly">Month</option><option value="quarterly">Quarter</option><option value="yearly">Year</option></select></label>
+          <label class="field" data-for="to"><span>Until (optional)</span><input type="date" id="e-to"></label>
+          <label class="field" data-for="mode"><span>Effect</span><select id="e-mode"></select></label>
+        </div>
+        <p class="hint" id="e-help"></p>
+        <div class="actions tight"><button type="button" class="primary arrow" id="btn-add-event">Add</button></div>
+      </div>
+      <div class="panel">
+        <p class="label">Import past events</p>
+        <p class="hint">A CSV, JSON or Excel file with columns <b>date, type, amount, rate, mode, to, every</b>. Types: prepayment, rate change, recurring, annual, biweekly, bank balance. Rows that can't be read are listed and skipped.</p>
+        <label class="drop small-drop" id="drop-events"><input type="file" id="f-events" accept=".csv,.txt,.json,.xlsx" aria-label="Import events file"><span class="t">Events file</span><span class="files"></span></label>
+        <div class="actions tight"><button type="button" class="ghost" id="btn-template">Download a template CSV</button></div>
+        <div id="import-report"></div>
+      </div>
+    </div>
+    <div id="event-list" class="mt-22"></div>
+  </section>
+
+  <section class="block" id="check-block">
+    <div class="block-head"><span class="num">05</span><h2>Check against my bank statement</h2><span class="aside">Principal outstanding on a date</span></div>
+    <div class="grid four">
+      <label class="field"><span>Statement date</span><input type="date" id="b-date"></label>
+      <label class="field"><span>Bank's outstanding</span><input type="text" inputmode="decimal" id="b-balance" placeholder="36,12,450.75"></label>
+      <div class="field end"><button type="button" class="arrow" id="btn-check">Check</button></div>
+    </div>
+    <div id="check-result" class="mt-16"></div>
+  </section>
+
+  <section class="block hidden" id="results">
+    <div class="block-head"><span class="num">06</span><h2 id="r-title">Results</h2><span class="aside" id="r-meta"></span></div>
+    <div class="stats" id="stats"></div>
+    <div id="notes" class="mt-16"></div>
+    <figure class="chart mt-22"><img id="chart" alt="Outstanding balance over time, with and without prepayments"></figure>
+    <div class="actions">
+      <button type="button" class="primary arrow" id="btn-xlsx">Download Excel</button>
+      <button type="button" class="arrow" id="btn-csv">Schedule CSV</button>
+      <button type="button" class="arrow" id="btn-svg">Chart SVG</button>
+    </div>
+    <div class="tabs mt-22" role="tablist" id="tabs"></div>
+    <div id="table"></div>
+    <p class="hint mt-16" id="table-note"></p>
+  </section>
+
+  <section class="block" id="refi-block">
+    <div class="block-head"><span class="num">07</span><h2>Balance transfer or refinance</h2><span class="aside">Stay, or move the outstanding to a new loan?</span></div>
+    <div class="grid four">
+      <label class="field"><span>Switch on or after</span><input type="date" id="r-date"></label>
+      <label class="field"><span>New rate (% a year)</span><input type="text" inputmode="decimal" id="r-rate" placeholder="7.9"></label>
+      <div class="field"><span>New tenure (empty = months left)</span><div class="pair"><input type="text" inputmode="numeric" id="r-years" aria-label="New tenure years" placeholder="—"><em>yr</em><input type="text" inputmode="numeric" id="r-months" aria-label="New tenure months" placeholder="—"><em>mo</em></div></div>
+      <label class="field"><span>Processing fee</span><input type="text" inputmode="decimal" id="r-processing" placeholder="10,000"></label>
+      <label class="field"><span>Legal and valuation</span><input type="text" inputmode="decimal" id="r-other" placeholder="7,500"></label>
+      <label class="field"><span>Foreclosure charge on old loan (%)</span><input type="text" inputmode="decimal" id="r-foreclosure" placeholder="0"></label>
+      <label class="check"><input type="checkbox" id="r-rollin"> <span>Add the costs to the new loan instead of paying them upfront</span></label>
+      <div class="field end"><button type="button" class="primary arrow" id="btn-refi">Compare</button></div>
+    </div>
+    <div id="refi-out" class="mt-22"></div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="block-head"><span class="num">08</span><h2>How it works</h2></div>
+    <div class="grid two">
+      <div class="panel prose">
+        <p class="label">The rules</p>
+        <ol>
+          <li><b>Monthly reducing balance.</b> Each EMI month's interest = the outstanding right after the previous EMI × annual rate ÷ 12, rounded half up to the paisa.</li>
+          <li><b>EMI.</b> P·r·(1+r)<sup>n</sup> ÷ ((1+r)<sup>n</sup> − 1), worked out exactly, then rounded up to ₹1 by default (most banks), or to the nearest ₹1 or paisa. Or enter the bank's actual EMI. If less than ₹1 would be left after an EMI, it goes into that EMI.</li>
+          <li><b>When an event counts.</b> Each event belongs to the EMI month ending on the next EMI date on or after it. On one date the order is: rate change, then the EMI, then prepayments, then a bank balance.</li>
+          <li><b>Rate change.</b> Counts for the interest of the whole EMI month it falls in. Default <i>keep EMI, change tenure</i> (what Indian banks do); or <i>keep tenure, change EMI</i>. If the EMI no longer covers the interest, or the loan would run past 50 years, the EMI is raised so the loan still ends when it last would have, with a warning.</li>
+          <li><b>Prepayment.</b> Cuts the outstanding on its own date, so it saves interest from the next EMI month. Default <i>reduce tenure</i>; or <i>reduce EMI</i> (same end date, lower EMI). Prepayment charges, if any, are a % of the amount, paid on top.</li>
+          <li><b>Paying more than you owe</b> closes the loan that day (owed = outstanding + that month's interest), and the excess is shown as a refund. Events after payoff are ignored with a note.</li>
+          <li><b>Biweekly.</b> Half the EMI every 14 days on the real dates instead of the monthly EMI. Interest stays monthly, so the gain is 26 half-EMIs a year, about 13 EMIs instead of 12.</li>
+          <li><b>Bank balance.</b> Sets the outstanding to the bank's figure on that date (an adjustment), so everything after starts from the real number.</li>
+          <li><b>Baseline.</b> The same loan and rate changes, with no prepayments and no bank balance adjustments.</li>
+        </ol>
+      </div>
+      <div class="panel prose">
+        <p class="label">Balance transfer, and what is not covered</p>
+        <ul>
+          <li><b>Switch date</b> = the first EMI date on or after the date you pick. The outstanding then moves to a new loan at the new rate, from the next EMI date. Future rate changes stay with the old loan only.</li>
+          <li><b>Net saving</b> = what you would pay on the old loan from that date − (costs paid upfront + what you would pay on the new loan). Costs = processing fee + legal and valuation + foreclosure charge on the old loan.</li>
+          <li><b>Break-even</b> = the first month in which (paid so far + still owed) on the old loan is more than on the new one, costs included.</li>
+          <li>Shown twice: with your planned prepayments carried over to the new loan, and without any future prepayments.</li>
+          <li><b>Not covered:</b> pre-EMI and broken-period interest before the first EMI month, daily-balance interest, insurance bundled into the loan, and tax.</li>
+          <li><b>FY figures</b> (April to March) are for reference. File with the bank's interest certificate. For a self-occupied home under the old regime, the interest deduction limit has commonly been ₹2,00,000 a year: check current limits.</li>
+        </ul>
+        <p class="hint">A planning aid, not financial or tax advice. Your bank's statement is the final word.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span>Built by <a href="https://vistaar.space" target="_blank" rel="noopener noreferrer">Vistaar.space</a></span><span>Runs in your browser · nothing uploaded</span></footer>
+<div id="toast" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "events": [
+    { "date": "2021-04-15", "type": "prepayment", "amount": 200000, "mode": "reduce tenure" },
+    { "date": "2022-06-01", "type": "rate change", "rate": 7.9, "mode": "keep EMI, change tenure" },
+    { "date": "2023-04-10", "type": "annual", "amount": 100000, "to": "2027-04-10", "mode": "reduce tenure" },
+    { "date": "2024-03-31", "type": "bank balance", "amount": 3612450.75 }
+  ]
+}

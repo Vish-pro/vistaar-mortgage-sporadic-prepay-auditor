@@ -1,0 +1,55 @@
+/* Home Loan Prepayment Planner: layout on top of the shared Vistaar kit. */
+.mt-16{margin-top:16px}
+.mt-22{margin-top:22px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.grid.two-tight{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.grid.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.panel{border:1px solid var(--line);background:var(--surface);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{margin:0}
+.hint{margin:0}
+.hint b{color:var(--muted);font-weight:600}
+.privacy{border:1px solid var(--line);padding:12px 14px;color:var(--muted);font-size:13px;margin-top:14px}
+.privacy b{color:var(--text)}
+.top nav a.ghost{display:inline-flex;align-items:center;text-decoration:none}
+.btn.ghost{border-color:transparent;color:var(--muted);padding:0 10px}.btn.ghost:hover{color:var(--text)}
+.prose ol,.prose ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:8px}
+.prose b{color:var(--text);font-weight:600}
+.small-drop{min-height:72px;padding:14px}
+.actions.tight{margin-top:4px}
+.field.end{justify-content:flex-end}
+.field.end button{width:100%}
+.field.wide{grid-column:span 2}
+@media (max-width:640px){.field.wide{grid-column:auto}}
+.pair{display:flex;align-items:center;gap:8px}
+.pair input{min-width:0;flex:1 1 0}
+.pair em{font:500 11px var(--mono);color:var(--faint);font-style:normal;text-transform:uppercase;letter-spacing:.1em}
+input[aria-invalid=true]{border-color:var(--bad)}
+.note{margin:12px 0 0}
+.stat .v.pos{color:var(--ok)}.stat .v.neg{color:var(--accent)}
+.stat .v.small{font-size:clamp(16px,2.4vw,22px)}
+td.neg{color:var(--accent)}
+td.pos{color:var(--ok)}
+tr.total td{font-weight:600;border-top:1px solid var(--line-2)}
+td.wrap{min-width:220px;max-width:460px;white-space:normal;color:var(--muted);font-size:12.5px}
+tr.past td{color:var(--muted)}
+tr.ev td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+.warns{list-style:none;margin:0;padding:0;border:1px solid var(--line)}
+.warns li{padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.warns li:last-child{border-bottom:0}
+.warns li.warn{color:var(--text);border-left:2px solid var(--warn)}
+.chart{margin:22px 0 0;border:1px solid var(--line);background:var(--bg)}
+.chart img{display:block;width:100%;height:auto}
+.check-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.check-card .stat .v{font-size:clamp(18px,2.6vw,24px)}
+.refi{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.refi .panel h3{font:600 12px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin:0}
+.verdict{font:600 15px/1.4 var(--sans);margin:0}
+.verdict.pos{color:var(--ok)}.verdict.neg{color:var(--accent)}
+.ev-actions{display:flex;gap:6px;justify-content:flex-end}
+@media print{
+  .top,.marquee,#loans-block,#events-block .grid,#check-block,.actions,#refi-block .grid,#how,.tabs,footer,#toast{display:none !important}
+  body{background:#fff;color:#000}
+  .stat .v,td,th{color:#000 !important}
+  .table-wrap{overflow:visible;border-color:#999}
+  th{position:static;background:#eee}
+}
