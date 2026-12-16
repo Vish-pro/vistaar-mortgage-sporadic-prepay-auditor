@@ -107,7 +107,8 @@ export function parseAmount(v) {
   if (s.startsWith("(") && s.endsWith(")")) { neg = true; s = s.slice(1, -1); }
   const up = s.toUpperCase();
   if (up.endsWith("DR")) { neg = true; s = s.slice(0, -2); } else if (up.endsWith("CR")) s = s.slice(0, -2);
-  s = s.replace(/,/g, "").replace(/[^0-9.-]/g, "");
+  // Strip only grouping, spaces and currency marks; anything else (letters, "1e3", markup) is not an amount.
+  s = s.replace(/[,\s\u00a0]/g, "").replace(/\u2212/g, "-").replace(/^(?:₹|rs\.?|inr|\$|€|£)+/i, "").replace(/(?:₹|rs\.?|inr)$/i, "");
   if (s.endsWith("-") && (s.match(/-/g) || []).length === 1) { neg = true; s = s.slice(0, -1); }
   if (!s || s === "." || s === "-" || !/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
   if (neg) s = s.startsWith("-") ? s.slice(1) : "-" + s;
